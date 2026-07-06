@@ -4,6 +4,7 @@
 # OS / editor
 .DS_Store
 Thumbs.db
+desktop.ini
 *.swp
 .idea/
 .vscode/

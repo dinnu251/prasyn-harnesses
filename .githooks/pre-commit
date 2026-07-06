@@ -2,5 +2,15 @@
 # Rebuild the marketplace manifest before each commit and stage any change.
 # Enable once with: git config core.hooksPath .githooks
 set -euo pipefail
-python3 scripts/sync-marketplace.py
+if command -v python3 >/dev/null 2>&1; then
+  PY=python3
+elif command -v python >/dev/null 2>&1; then
+  PY=python
+elif command -v py >/dev/null 2>&1; then
+  PY="py -3"
+else
+  echo "ERROR: Python not found."
+  exit 1
+fi
+$PY scripts/sync-marketplace.py
 git add .claude-plugin/marketplace.json

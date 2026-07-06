@@ -8,7 +8,7 @@ Works across **all** your projects once installed as a personal plugin — no pe
 
 | Component | What it does |
 |---|---|
-| `/gloop <goal + how to verify>` | Arms the loop for the current project. Writes `.goal-loop/state-<session>.json`. |
+| `/gloop:start <goal + how to verify>` | Arms the loop for the current project. Writes `.goal-loop/state-<session>.json`. |
 | Stop hook | Fires on every stop. Blocks it and re-injects the verification protocol until the goal is released or capped. |
 | `gloop-reviewer` subagent | Independent reviewer with fresh context. Returns APPROVED / CHANGES REQUESTED. |
 | `/gloop-clear` | Releases the loop (call after the reviewer approves, or to abort). |
@@ -18,7 +18,7 @@ Works across **all** your projects once installed as a personal plugin — no pe
 
 ## Requirements
 
-- `python3` on PATH (used by the hook for safe JSON read/write).
+- `python3` (or `python`) on PATH (used by the hook for safe JSON read/write).
 - For UI verification: the Playwright MCP connected. For backend: whatever lets you hit your own API/DB.
 
 ## Install (across all projects)
@@ -39,7 +39,7 @@ After install the commands and the hook are available in any project you open.
 ## Usage
 
 ```
-/gloop Implement the assembleContext() token-budget trimming. Verify by running
+/gloop:start Implement the assembleContext() token-budget trimming. Verify by running
 the harness against a fixture conversation, confirming the injected context
 stays under budget in the logs, then have the gloop-reviewer approve it.
 ```
@@ -70,7 +70,7 @@ This is a prompt-shaped harness: the parallelism comes from Claude Code dispatch
 
 ## Tuning
 
-- **Iteration cap:** edit `max_iterations` default in `commands/gloop.md` (currently 8). The cap is the only thing guaranteeing the loop terminates — keep it sane.
+- **Iteration cap:** edit `max_iterations` default in `commands/scripts/gloop-init.sh` (currently 8). The cap is the only thing guaranteeing the loop terminates — keep it sane.
 - **Always-on instead of opt-in:** the loop only engages when a goal is armed, so the Stop hook is effectively dormant otherwise. Leave it installed everywhere.
 
 ## Make the reviewer truly independent (Codex)

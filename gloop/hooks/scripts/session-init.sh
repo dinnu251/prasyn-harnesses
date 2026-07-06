@@ -4,7 +4,8 @@
 # into the session env file; the /goal commands read it as a backup.
 set -euo pipefail
 input="$(cat)"
-sid="$(printf '%s' "$input" | python3 -c 'import sys,json
+PY="$(command -v python3 2>/dev/null || command -v python)"
+sid="$(printf '%s' "$input" | "$PY" -c 'import sys,json
 try: print(json.load(sys.stdin).get("session_id",""))
 except Exception: print("")' 2>/dev/null || true)"
 if [ -n "$sid" ] && [ -n "${CLAUDE_ENV_FILE:-}" ]; then

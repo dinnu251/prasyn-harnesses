@@ -4,13 +4,14 @@
 # .goal-loop/state-<session_id>.json, so multiple agents in the SAME working
 # directory never collide. Falls back to the single existing state file when no
 # session-keyed match is found (covers the simple one-agent case).
-# Requires: python3.
+# Requires: python3 (or python).
 set -euo pipefail
 
 input="$(cat)"
+PY="$(command -v python3 2>/dev/null || command -v python)"
 
 read_json() {  # $1=key  $2=default  (reads from the hook payload on stdin)
-  printf '%s' "$input" | python3 -c 'import sys,json
+  printf '%s' "$input" | "$PY" -c 'import sys,json
 try: d=json.load(sys.stdin)
 except Exception: d={}
 print(d.get(sys.argv[1], sys.argv[2]))' "$1" "$2" 2>/dev/null || echo "$2"
@@ -34,7 +35,7 @@ fi
 [ -n "$state" ] && [ -f "$state" ] || exit 0
 
 get() {  # $1=key $2=default  (reads from the state file)
-  python3 -c 'import json,sys
+  "$PY" -c 'import json,sys
 try: d=json.load(open(sys.argv[1]))
 except Exception: d={}
 print(d.get(sys.argv[2], sys.argv[3]))' "$state" "$1" "$2" 2>/dev/null || echo "$2"
@@ -60,17 +61,17 @@ esac
 # Hard cap so the loop always terminates.
 if [ "$iter" -ge "$maxiter" ]; then
   rm -f "$state"
-  python3 -c 'import json;print(json.dumps({"decision":"block","reason":"goal-loop hit max_iterations without reviewer approval. Stop now: summarize what works, what is still broken, and why it could not be verified."}))'
+  "$PY" -c 'import json;print(json.dumps({"decision":"block","reason":"goal-loop hit max_iterations without reviewer approval. Stop now: summarize what works, what is still broken, and why it could not be verified."}))'
   exit 0
 fi
 
 # Bump iteration.
 newiter=$((iter + 1))
-python3 -c 'import json,sys
+"$PY" -c 'import json,sys
 p=sys.argv[1]; d=json.load(open(p)); d["iteration"]=int(sys.argv[2]); json.dump(d,open(p,"w"))' "$state" "$newiter"
 
 # Block the stop and re-inject the protocol.
-python3 -c '
+"$PY" -c '
 import json,sys
 i,m,g,gf = sys.argv[1],sys.argv[2],sys.argv[3],sys.argv[4]
 reason = (

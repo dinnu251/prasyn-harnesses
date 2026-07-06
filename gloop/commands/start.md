@@ -1,8 +1,9 @@
 ---
 description: Arm a self-verifying goal loop for THIS session (per-agent state)
 argument-hint: [goal + how to verify it]
+allowed-tools: Bash
 ---
-!`SID="${CLAUDE_SESSION_ID:-${GOAL_LOOP_SID:-single}}"; mkdir -p .goal-loop; python3 -c "import json,sys; sid=sys.argv[1]; json.dump({'goal_file':'.goal-loop/goal-'+sid+'.txt','status':'active','iteration':0,'max_iterations':8}, open('.goal-loop/state-'+sid+'.json','w')); print('SESSION_ID='+sid)" "$SID"`
+!`bash ${CLAUDE_PLUGIN_ROOT}/commands/scripts/gloop-init.sh`
 
 Goal for this session: **$ARGUMENTS**
 

@@ -1,0 +1,13 @@
+# gloop runtime state (per-project, never shared)
+.goal-loop/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+*.swp
+.idea/
+.vscode/
+
+# Python
+__pycache__/
+*.pyc

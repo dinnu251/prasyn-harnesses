@@ -1,0 +1,13 @@
+{
+  "name": "prasyn-harnesses",
+  "owner": {
+    "name": "Dinesh"
+  },
+  "plugins": [
+    {
+      "name": "gloop",
+      "source": "./gloop",
+      "description": "Self-verifying goal loops for Claude Code. Runs until a goal is met, gated by empirical end-to-end verification and an independent reviewer subagent."
+    }
+  ]
+}

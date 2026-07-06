@@ -1,0 +1,7 @@
+{
+  "name": "gloop",
+  "version": "0.1.0",
+  "description": "Self-verifying goal loops for Claude Code. Runs until a goal is met, gated by empirical end-to-end verification and an independent reviewer subagent.",
+  "author": { "name": "Dinesh" },
+  "keywords": ["loop", "agentic", "verification", "autonomy", "reviewer"]
+}

@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+# Rebuild the marketplace manifest before each commit and stage any change.
+# Enable once with: git config core.hooksPath .githooks
+set -euo pipefail
+python3 scripts/sync-marketplace.py
+git add .claude-plugin/marketplace.json

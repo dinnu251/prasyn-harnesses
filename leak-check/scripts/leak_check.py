@@ -49,8 +49,9 @@ class Scan:
             return ""
 
     def files(self):
-        if self.is_git:                                         # tracked files: what a push would share
-            names = [n for n in self.git("ls-files", "-z").split("\0") if n]
+        if self.is_git:                                         # tracked files, plus new ones that git doesn't ignore: what "git add ." would share
+            self.tracked = {n for n in self.git("ls-files", "-z").split("\0") if n}
+            names = self.tracked | {n for n in self.git("ls-files", "-z", "--others", "--exclude-standard").split("\0") if n}
         else:
             names = []
             for d, dirs, fs in os.walk(self.root):
@@ -85,7 +86,9 @@ class Scan:
             ext, low, base = pathlib.PurePosixPath(name).suffix.lower(), name.lower(), name.rsplit("/", 1)[-1]
             supabase = supabase or "supabase" in low or (base == "package.json" and "@supabase/" in text)
             if re.fullmatch(r"\.env(?:\..+)?|.+\.env", base) and not re.search(r"example|sample|template|dist", base):
-                if self.is_git:
+                if self.is_git and name not in self.tracked:
+                    self.add("git", "medium", "Environment file is not ignored by git", name, "", 0, "It is not in git yet, but the next 'git add .' would put it there. Add it to .gitignore first.")
+                elif self.is_git:
                     self.add("git", "high", "Environment file is in git", name, "", 0, "Anyone with the repo has these values. Remove it from git and replace every key in it.")
             self.secrets(name, text)
             for m in PUBLIC_SECRET.finditer(text):
@@ -197,6 +200,8 @@ class Scan:
 
 
 def report(s):
+    if not s.read:
+        return "leak-check found no files to read here, so nothing was checked. This is not a clean result. Run it on the folder that holds your code."
     n = {k: sum(f["level"] == k for f in s.found) for k in LEVEL}
     out = [f"leak-check read {s.read} files" + (f" and skipped {s.skipped} large or generated ones" if s.skipped else "") + f". Places to look: {n['high']} high, {n['medium']} medium, {n['low']} low."]
     if not s.is_git:
@@ -223,6 +228,8 @@ def main():
         print(f"leak-check: no such folder: {o.folder}"); return 2
     s = Scan(o.folder).run()
     print(json.dumps({"files_read": s.read, "files_skipped": s.skipped, "git": s.is_git, "findings": s.found}, indent=2) if o.json else report(s))
+    if not s.read:
+        return 3                                                # the same code run.sh uses for "nothing was checked"
     return int(bool(o.fail_on and any(LEVEL[f["level"]] >= LEVEL[o.fail_on] for f in s.found)))
 
 

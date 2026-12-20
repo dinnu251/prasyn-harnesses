@@ -8,7 +8,7 @@ Check the app in the folder `$ARGUMENTS`, or the current project if that is empt
 
 ## 1. Scan
 
-Run `"${CLAUDE_PLUGIN_ROOT}/scripts/run.sh" <folder>`. Each result is a place to look, not proof.
+Run `"${CLAUDE_PLUGIN_ROOT}/scripts/run.sh" <folder>`. Each result is a place to look, not proof. If it read 0 files, or far fewer than the project holds, stop and say so: that is not a clean result.
 
 ## 2. Confirm or dismiss every high and medium result
 

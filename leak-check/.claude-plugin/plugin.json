@@ -1,6 +1,6 @@
 {
   "name": "leak-check",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Read-only check of an AI-built web app: exposed keys, open Supabase tables, login tokens, prompt injection, AI spending, retries and fallbacks. Reports file and line, and hides any key it finds.",
   "author": { "name": "Dinesh Godaba", "url": "https://askaieveryday.com" },
   "homepage": "https://github.com/dinnu251/prasyn-harnesses/tree/main/leak-check",

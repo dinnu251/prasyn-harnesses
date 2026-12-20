@@ -68,6 +68,20 @@ class LeakCheck(unittest.TestCase):
         for out in (self.scan(d).stdout, self.scan(d, "--json").stdout):
             self.assertNotIn(STRIPE, out); self.assertNotIn(SERVICE, out); self.assertNotIn("Q" * 8, out)
 
+    def test_new_files_count_before_the_first_commit(self):
+        d = self.repo({"src/pay.ts": f'const k = "{STRIPE}";\n', ".gitignore": "private/\n", "private/x.ts": f'const k = "{STRIPE}";\n', ".env": "K=1\n"}, git=False)
+        subprocess.run(["git", "-C", str(d), "init", "-q"], check=True)
+        got = {(f["title"], f["level"], f["file"]) for f in self.found(d)}
+        self.assertIn(("Stripe live key in a file", "high", "src/pay.ts"), got)
+        self.assertIn(("Environment file is not ignored by git", "medium", ".env"), got)
+        self.assertFalse([f for f in got if f[2].startswith("private/")])                 # ignored files never leave the machine in a push
+
+    def test_reading_nothing_is_not_a_pass(self):
+        d = self.repo({}, git=False)
+        for a in ((), ("--json",), ("--fail-on", "high")):
+            self.assertEqual(self.scan(d, *a).returncode, 3)
+        self.assertIn("This is not a clean result", self.scan(d).stdout); self.assertNotIn("0 high", self.scan(d).stdout)
+
     def test_deleted_env_is_found_in_history(self):
         d = self.repo({".env": "K=1", "a.txt": "a"})
         subprocess.run(["git", "-C", str(d), "rm", "-q", ".env"], check=True); subprocess.run(["git", "-C", str(d), "commit", "-qm", "rm"], check=True)

@@ -30,6 +30,8 @@ The scanner also runs alone, with Python 3.7 or later and no extra packages:
 python3 leak-check/scripts/leak_check.py . --fail-on high
 ```
 
+In a git repo it reads tracked files and new files that git doesn't ignore. If it finds nothing to read, it exits with code 3 instead of passing.
+
 `--json` gives every result. Put `leak-check: ignore` in a comment to skip a line.
 
 ## Limits
@@ -37,3 +39,8 @@ python3 leak-check/scripts/leak_check.py . --fail-on high
 It matches patterns in code. It can't see your live database, your provider's billing settings or your hosting, and a clean result doesn't mean an app is secure. Use it only on code you own or may check.
 
 For deeper work, see the [Trail of Bits skills](https://github.com/trailofbits/skills), [vibe-security](https://github.com/raroque/vibe-security-skill) and the [OWASP cheat sheets](https://cheatsheetseries.owasp.org/).
+
+## Changed in 0.1.1
+
+- Fixed: files not yet added to git were skipped, so a new app with nothing committed got an all-clear without being read.
+- Added: a warning when an `.env` file isn't in `.gitignore`.

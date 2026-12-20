@@ -3,23 +3,30 @@ Run:  python3 -m unittest discover -s gloop/tests
 """
 import json, os, pathlib, shutil, subprocess, tempfile, time, unittest
 
+BASH = shutil.which("bash")  # the first on PATH, as Claude Code uses. Plain "bash" can start WSL on Windows.
 SH = pathlib.Path(__file__).resolve().parent.parent / "scripts" / "gloop.sh"
 OK, NO = "Looks right.\n\nGLOOP-VERDICT: APPROVED", "1. broken\n\nGLOOP-VERDICT: CHANGES REQUESTED"
 
 
+def drop(path):
+    """Git marks its files read-only, and Windows won't delete those until that is lifted."""
+    for f in pathlib.Path(path).rglob("*"):
+        if f.is_file(): f.chmod(0o666)
+    shutil.rmtree(path, True)
+
 class Gloop(unittest.TestCase):
     def setUp(self):
         self.p = pathlib.Path(tempfile.mkdtemp(prefix="gloop test "))      # a space in the path, on purpose
-        self.addCleanup(shutil.rmtree, self.p, True)
+        self.addCleanup(drop, self.p)
         self.git("init", "-q"); self.git("config", "user.email", "t@example.com"); self.git("config", "user.name", "t")
         (self.p / "app.txt").write_text("one"); self.git("add", "-A"); self.git("commit", "-qm", "start")
 
     def git(self, *a):
-        return subprocess.run(["git", "-C", str(self.p), *a], check=True, capture_output=True, text=True).stdout
+        return subprocess.run(["git", "-C", str(self.p), *a], check=True, capture_output=True, text=True, encoding="utf-8").stdout
 
     def sh(self, *a, stdin="", env=None, cwd=None):
         e = {**os.environ, "CLAUDE_PROJECT_DIR": str(self.p), **(env or {})}
-        r = subprocess.run(["bash", str(SH), *a], input=stdin, capture_output=True, text=True, env=e, cwd=cwd or self.p)
+        r = subprocess.run([BASH, str(SH), *a], input=stdin, capture_output=True, text=True, encoding="utf-8", env=e, cwd=cwd or self.p)
         self.assertEqual(r.returncode, 0, r.stderr); self.assertEqual(r.stderr, "")
         return r.stdout
 
@@ -108,7 +115,7 @@ class Gloop(unittest.TestCase):
         self.assertEqual(before, (self.git("status", "--porcelain"), self.git("count-objects")))
 
     def test_outside_git(self):
-        shutil.rmtree(self.p / ".git"); self.start(); self.blocked(self.stop()); self.review(OK)
+        drop(self.p / ".git"); self.start(); self.blocked(self.stop()); self.review(OK)
         self.assertIn("isn't a git repo", self.stop()["systemMessage"])
 
     def test_status_clear_and_bad_session(self):

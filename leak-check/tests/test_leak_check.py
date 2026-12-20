@@ -1,6 +1,7 @@
 """Builds a small leaky app and a clean one, and checks what is reported.   python3 -m unittest discover -s leak-check/tests"""
 import base64, json, pathlib, shutil, subprocess, tempfile, unittest
 
+BASH = shutil.which("bash")  # the first on PATH, as Claude Code uses. Plain "bash" can start WSL on Windows.
 SH = pathlib.Path(__file__).resolve().parent.parent / "scripts" / "run.sh"
 b64 = lambda d: base64.urlsafe_b64encode(json.dumps(d).encode()).decode().rstrip("=")
 STRIPE = "sk_" + "live_" + "Q" * 24                                              # joined here so this file holds no key-shaped text
@@ -41,7 +42,7 @@ class LeakCheck(unittest.TestCase):
         return d
 
     def scan(self, d, *a):
-        return subprocess.run(["bash", str(SH), str(d), *a], capture_output=True, text=True)
+        return subprocess.run([BASH, str(SH), str(d), *a], capture_output=True, text=True, encoding="utf-8")
 
     def found(self, d):
         r = self.scan(d, "--json"); self.assertEqual(r.returncode, 0, r.stderr); return json.loads(r.stdout)["findings"]

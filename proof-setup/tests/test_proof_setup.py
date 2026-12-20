@@ -1,6 +1,7 @@
 """python3 -m unittest discover -s proof-setup/tests"""
 import json, pathlib, shutil, subprocess, tempfile, unittest
 
+BASH = shutil.which("bash")  # the first on PATH, as Claude Code uses. Plain "bash" can start WSL on Windows.
 SH = pathlib.Path(__file__).resolve().parent.parent / "scripts" / "run.sh"
 GOOD = {"permissions": {"ask": ["Bash(git push *)"], "deny": ["Read(./.env)"]}, "hooks": {"Stop": [{"hooks": [{"type": "command", "command": "(npm run typecheck) 1>&2 || exit 2"}]}]}}
 
@@ -11,7 +12,7 @@ class ProofSetup(unittest.TestCase):
         subprocess.run(["git", "init", "-q", str(d)], check=True)
         for n, t in files.items():
             (d / n).parent.mkdir(parents=True, exist_ok=True); (d / n).write_text(t if isinstance(t, str) else json.dumps(t))
-        r = subprocess.run(["bash", str(SH), str(d), "--json"], capture_output=True, text=True); self.assertEqual(r.returncode, 0, r.stderr)
+        r = subprocess.run([BASH, str(SH), str(d), "--json"], capture_output=True, text=True, encoding="utf-8"); self.assertEqual(r.returncode, 0, r.stderr)
         out = json.loads(r.stdout); return {s["id"]: s for s in out["steps"]}, out
 
     def test_empty_repo(self):

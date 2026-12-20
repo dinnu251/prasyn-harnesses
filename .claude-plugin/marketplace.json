@@ -1,13 +1,24 @@
 {
   "name": "prasyn-harnesses",
   "owner": {
-    "name": "Dinesh"
+    "name": "Dinesh Godaba"
   },
+  "description": "Plugins for Claude Code that check the work: a reviewer gate, a leak check for AI-built apps, and a tested set-up.",
   "plugins": [
     {
       "name": "gloop",
       "source": "./gloop",
-      "description": "Self-verifying goal loops for Claude Code. Runs until a goal is met, gated by empirical end-to-end verification and an independent reviewer subagent."
+      "description": "Holds Claude Code to a goal. It can't finish until an independent reviewer subagent approves the work, and any later change to the files cancels that approval."
+    },
+    {
+      "name": "leak-check",
+      "source": "./leak-check",
+      "description": "Read-only check of an AI-built web app: exposed keys, open Supabase tables, login tokens, prompt injection, AI spending, retries and fallbacks. Reports file and line, and hides any key it finds."
+    },
+    {
+      "name": "proof-setup",
+      "source": "./proof-setup",
+      "description": "Checks how a repo is set up for Claude Code against ten steps, proposes the missing files, and proves each one works. Covers CLAUDE.md, the Stop hook, secret and push rules, skills and spending limits."
     }
   ]
 }

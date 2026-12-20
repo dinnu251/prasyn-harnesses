@@ -1,0 +1,9 @@
+{
+  "name": "proof-setup",
+  "version": "0.1.0",
+  "description": "Checks how a repo is set up for Claude Code against ten steps, proposes the missing files, and proves each one works. Covers CLAUDE.md, the Stop hook, secret and push rules, skills and spending limits.",
+  "author": { "name": "Dinesh Godaba", "url": "https://askaieveryday.com" },
+  "homepage": "https://github.com/dinnu251/prasyn-harnesses/tree/main/proof-setup",
+  "repository": "https://github.com/dinnu251/prasyn-harnesses",
+  "keywords": ["setup", "claude-md", "hooks", "permissions", "audit"]
+}

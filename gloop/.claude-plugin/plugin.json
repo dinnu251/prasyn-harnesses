@@ -1,7 +1,9 @@
 {
   "name": "gloop",
-  "version": "0.1.0",
-  "description": "Self-verifying goal loops for Claude Code. Runs until a goal is met, gated by empirical end-to-end verification and an independent reviewer subagent.",
-  "author": { "name": "Dinesh" },
-  "keywords": ["loop", "agentic", "verification", "autonomy", "reviewer"]
+  "version": "0.2.0",
+  "description": "Holds Claude Code to a goal. It can't finish until an independent reviewer subagent approves the work, and any later change to the files cancels that approval.",
+  "author": { "name": "Dinesh Godaba", "url": "https://askaieveryday.com" },
+  "homepage": "https://github.com/dinnu251/prasyn-harnesses/tree/main/gloop",
+  "repository": "https://github.com/dinnu251/prasyn-harnesses",
+  "keywords": ["loop", "agentic", "verification", "reviewer", "stop-hook"]
 }

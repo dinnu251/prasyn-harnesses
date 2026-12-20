@@ -24,3 +24,43 @@ jobs:
             git --no-pager diff -- .claude-plugin/marketplace.json
             exit 1
           fi
+  verify-commit-authors:
+    name: Verify commit authors
+    runs-on: ubuntu-latest
+    needs: verify-marketplace
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # the default copies one commit, so the range below can't be read
+      - name: Verify commit authors are approved
+        env:
+          # A pull request checks its own commits. A push to main checks the commits it adds.
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+          HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          set -euo pipefail
+          if [ -n "$BASE" ] && [ "$BASE" != "0000000000000000000000000000000000000000" ]; then
+            range=("$BASE..$HEAD")
+          else
+            range=(-1 "$HEAD")
+          fi
+          echo "Commit range: ${range[*]}"
+          # %ae is the raw address. %aE would let a .mailmap file rewrite it.
+          git log --format='%an <%ae>' "${range[@]}" | sort -u > authors.txt
+          if [ ! -s authors.txt ]; then
+            echo "No commits found in range."
+            exit 1
+          fi
+          bad=0
+          while IFS= read -r author; do
+            email="${author##*<}"
+            email="${email%>}"
+            case "$email" in
+              dinnu251@gmail.com|dinnu251@users.noreply.github.com|bot@users.noreply.github.com)
+                echo "ok   $author" ;;
+              *)
+                echo "::error::Unauthorized commit author: $author"
+                bad=1 ;;
+            esac
+          done < authors.txt
+          exit "$bad"

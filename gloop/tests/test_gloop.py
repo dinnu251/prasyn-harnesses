@@ -11,7 +11,10 @@ OK, NO = "Looks right.\n\nGLOOP-VERDICT: APPROVED", "1. broken\n\nGLOOP-VERDICT:
 def drop(path):
     """Git marks its files read-only, and Windows won't delete those until that is lifted."""
     for f in pathlib.Path(path).rglob("*"):
-        if f.is_file() and not f.is_symlink(): f.chmod(0o666)
+        try:
+            if f.is_file() and not f.is_symlink(): f.chmod(0o666)
+        except FileNotFoundError:  # git's own background clean-up got there first
+            pass
     shutil.rmtree(path, True)
 
 class Gloop(unittest.TestCase):

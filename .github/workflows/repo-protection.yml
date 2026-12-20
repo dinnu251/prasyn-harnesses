@@ -30,6 +30,8 @@ jobs:
     needs: verify-marketplace
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # the default copies one commit, so the range below can't be read
       - name: Verify commit authors are approved
         run: |
           set -euo pipefail

@@ -12,6 +12,7 @@ existing = json.loads(MANIFEST.read_text()) if MANIFEST.exists() else {}
 market = {
     "name": existing.get("name", "prasyn-harnesses"),
     "owner": existing.get("owner", {"name": "Dinesh"}),
+    **({"description": existing["description"]} if existing.get("description") else {}),
     "plugins": [],
 }
 

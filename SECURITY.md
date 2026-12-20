@@ -7,7 +7,6 @@ This repository includes layered protection controls to reduce tampering risk an
 - `.github/CODEOWNERS` requires an owner review for every change.
 - `.github/workflows/repo-protection.yml` enforces:
   - the marketplace manifest is rebuilt and committed before merges
-  - commit authors are approved identities
 - `.githooks/pre-commit` already rebuilds the marketplace manifest locally before each commit.
 
 ## Recommended GitHub branch protection settings
